@@ -1,0 +1,15 @@
+# E000076 (full protocol). Catastrophic forgetting of ternary vs dense CNNs: Split CIFAR-10, 5 tasks of 2 classes ((0,1), (2,3), (4,5), (6,7), (8,9)), task-incremental
+# (task identity known at test time, one 2-way full-precision head per task), plain fine-tuning (no replay, no regularisation, optimizer and one-cycle schedule restarted per task).
+# Per arm: 12 INDEPENDENT random-search trials (own random stream), each with 3 tuning seeds, same length as the final runs, score = mean accuracy over the 5 tasks AFTER the last task
+# on the fixed 5k hold-out (45k/5k split of E000007); forgetting is never used for selection.
+sampler_seed: 20261276
+n_trials: 12
+epochs_per_task: 10
+tune_seeds: [1000, 1001, 1002]
+batch_size: 256
+space:                     # log-uniform ranges [low, high]
+  lr:             [3.0e-4, 1.0e-2]
+  weight_decay:   [1.0e-5, 1.0e-1]
+  head_init_mult: [0.1, 3.0]
+final_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+arms: [fp, absmean]

@@ -1,0 +1,16 @@
+[project]
+name = "e076-ternary-vs-dense-forgetting"
+version = "0.1.0"
+description = "ExperimentsAI E000082: label smoothing and mixup against weight precision (dense and ternary CNN), calibration on CIFAR-10"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false

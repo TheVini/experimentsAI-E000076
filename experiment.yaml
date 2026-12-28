@@ -1,0 +1,173 @@
+id: E000076
+title: Catastrophic forgetting of ternary (latent-weight) CNNs against dense CNNs of the same size on Split CIFAR-10
+slug: ternary-vs-dense-forgetting
+status: concluded
+derived_from: E000007
+techniques:
+- absmean ternary weights (BitNet b1.58) with straight-through latent weights
+- Split CIFAR-10 task-incremental learning
+- plain fine-tuning without replay
+- forgetting (backward transfer) and learning accuracy
+- independent tuning draws per arm, same-length tuning
+references:
+- title: Synaptic Metaplasticity in Binarized Neural Networks (arXiv:2003.03533 and arXiv:2101.07592), found in the 2026-12-27
+    search
+  url: https://arxiv.org/abs/2003.03533
+  reason: ordinary binarized networks are about as vulnerable to forgetting as full-precision ones; the real-valued hidden
+    weight behind each binary synapse acts as an importance measure; no matched comparison for ternary weights
+- title: Towards Experience Replay for Class-Incremental Learning in Fully-Binary Networks (arXiv:2503.07107), found in the
+    2026-12-27 search
+  url: https://arxiv.org/abs/2503.07107
+  reason: class-incremental learning with replay in fully binarized networks; does not compare forgetting of plain fine-tuning
+    at equal size
+- title: Path-Coordinated Continual Learning with Neural Tangent Kernel-Justified Plasticity (arXiv:2511.02025), found in
+    the 2026-12-27 search
+  url: https://arxiv.org/abs/2511.02025
+  reason: Split CIFAR-10 task-incremental setting with five heads and a plain fine-tuning baseline (average accuracy 19.0%,
+    forgetting 91.0% in that paper's setting, indicative only)
+- title: E000007 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000007
+  reason: 'parent: the ternary CNN and its training recipe on CIFAR-10'
+fields:
+- continual learning
+- low-bit neural networks
+- image classification
+hypothesis:
+  h1: On Split CIFAR-10 (five tasks of two classes in the class order (0,1), (2,3), (4,5), (6,7), (8,9); task-incremental
+    with one full-precision 2-way head per task; plain fine-tuning without replay or regularisation, 10 epochs per task, optimizer
+    and one-cycle schedule restarted for every task; the CNN of E000007 with 64-64-128-128 convolutions and a 2-layer head
+    of width 256; 20 final seeds; each arm tuned for the average accuracy over the five tasks after the last task with 12
+    independent trials of 3 tuning seeds) the ternary CNN (absmean quantizer, straight-through estimator on latent weights)
+    and the dense CNN have exactly the same architecture and parameter count, and (C1) the ternary CNN forgets more than 3.0
+    pp LESS than the dense CNN (forgetting = mean over the first four tasks of the accuracy right after learning the task
+    minus the accuracy after the last task), while (C2) its learning accuracy (mean accuracy of each task right after learning
+    it) is not more than 2.0 pp below that of the dense CNN (non-inferiority) (two one-sided Welch tests, Holm over 2; H1
+    = both shown).
+  h0: C1 or C2 is not shown.
+  preregistered_on: '2026-12-27'
+  preregistered_commit: 7e590ebe
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- catastrophic forgetting
+- continual learning
+- ternary weights
+- Split CIFAR-10
+- latent weights
+pros:
+- 'Pre-registered thresholds and full protocol with 20 seeds: two arms of identical architecture and parameter count, each
+  tuned with 12 independent trials of 3 tuning seeds at the final length, selection on final average accuracy and never on
+  forgetting, Holm over two one-sided contrasts'
+- Reports the full accuracy matrices, so the forgetting of each task can be read, and shows that the learning cost of the
+  ternary CNN (-1.1 pp) is inside the non-inferiority margin
+- Shows that on this benchmark plain fine-tuning forgets about 30 pp for both networks and that the ternary latent weights
+  give no reliable protection (+1.9 pp, interval -1.3 to +5.1)
+cons:
+- 'The forgetting contrast is inconclusive: its interval [-1.26, +5.07] includes zero and the 3 pp margin, because the seed-to-seed
+  spread of forgetting is large (4.5 to 5.3 pp) with 20 seeds'
+- One small CNN, one task order and class pairing, task-incremental setting with plain fine-tuning and a restarted optimizer
+  per task; no claim about class-incremental learning, replay, regularisation methods or larger networks
+- Each arm is tuned for final accuracy and the selected learning rate and weight decay differ strongly (weight decay 0.00013
+  against 0.080), so a forgetting difference mixes the head-independent quantization with its configuration
+potential_benefits: Evidence that ternary latent weights alone are not a reliable protection against catastrophic forgetting
+  under plain fine-tuning (about 2 pp less forgetting at best, interval from -1.3 to +5.1 pp), and a measured learning cost
+  of about 1 pp, which helps decide whether a ternary network needs the same continual-learning methods as a dense one
+conclusion: 'H1 is not supported, in line with my expectation of about 25%: on Split CIFAR-10 (5 tasks of 2 classes, task-incremental,
+  plain fine-tuning, 20 seeds per arm, each arm tuned with 12 independent trials of 3 tuning seeds for final average accuracy)
+  the absmean-ternary CNN does not forget at least 3 pp less than the dense CNN of the same architecture: forgetting is 28.34
+  +- 4.52 pp for the ternary CNN and 30.24 +- 5.32 pp for the dense CNN, a difference of +1.90 pp [-1.26, +5.07] (one-sided
+  Holm p = 0.76), so the interval includes both no difference and the 3 pp margin and the result is inconclusive rather than
+  negative. The non-inferiority of learning is shown (C2: the ternary CNN learns each new task -1.11 pp [-1.25, -0.96] relative
+  to the dense CNN, above the -2.0 pp margin, Holm p < 1e-14). Exploratory: final average accuracy is equal (70.57 against
+  70.15, +0.42 pp [-2.12, +2.95]); both networks forget a lot (about 30 pp, more than my expectation of 10 to 25 pp), with
+  the first two tasks falling to 54 to 58% (near-chance for a 2-way task is 50%); the seed-to-seed standard deviation of forgetting
+  is 4.5 to 5.3 pp. Limits: one small CNN, one task order, task-incremental with plain fine-tuning and a restarted optimizer,
+  no replay or regularisation; each arm is tuned for final accuracy (selected learning rates 0.00048 and 0.00035, weight decay
+  0.00013 against 0.080), so a forgetting difference mixes the arithmetic with the configuration.'
+abstract: Ternary networks trained with latent full-precision weights have been argued to resist catastrophic forgetting,
+  but binarized networks were reported to forget as much as full-precision ones. On Split CIFAR-10 (five 2-class tasks, task-incremental,
+  plain fine-tuning without replay) we compared a dense CNN with an absmean-ternary CNN of identical architecture, each tuned
+  for final accuracy with 12 independent trials of 3 tuning seeds and run on 20 seeds. Forgetting was 30.2 +- 5.3 pp for the
+  dense CNN and 28.3 +- 4.5 pp for the ternary CNN, a difference of 1.9 pp [-1.3, +5.1] that neither reaches the pre-registered
+  3 pp margin nor excludes zero, while the ternary CNN learned each task 1.1 pp worse, inside the non-inferiority margin.
+  Final average accuracy was equal. Scope is one small CNN, one task order and plain fine-tuning.
+concluded_on: '2026-12-27'
+findings:
+- id: F-211
+  kind: negative
+  statement: 'On Split CIFAR-10 (5 tasks of 2 classes, task-incremental, plain fine-tuning, 20 seeds per arm, each arm tuned
+    with 12 trials of 3 tuning seeds), the absmean-ternary CNN did not forget at least 3 pp less than the dense CNN of the
+    same architecture: forgetting 28.34 +- 4.52 against 30.24 +- 5.32 pp, difference +1.90 pp [-1.26, +5.07] (Holm p = 0.76;
+    H1 not supported, inconclusive).'
+- id: F-212
+  kind: positive
+  statement: On the same benchmark the ternary CNN learns each new task 1.11 pp [0.96, 1.25] worse than the dense CNN, inside
+    the pre-registered 2.0 pp non-inferiority margin (Holm p < 1e-14), and the two have equal final average accuracy (70.57%
+    against 70.15%, +0.42 pp [-2.12, +2.95], exploratory).
+ers:
+  conclusion:
+    date: '2026-12-27'
+    N: 2.0
+    E: 2.0
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found continual-learning work on binarized networks with metaplasticity
+        or replay (arXiv:2003.03533, 2101.07592, 2503.07107) and Split CIFAR-10 fine-tuning baselines, but no matched plain
+        fine-tuning comparison of a ternary network against a dense one of the same architecture: a known question for binary
+        networks on a combination the searches did not find for ternary weights, with the known question about binary networks limiting the novelty: 2.0.'
+      E: Full protocol (20 seeds, 12 trials x 3 tuning seeds per arm); the non-inferiority of learning is shown (Holm p <
+        1e-14) but the forgetting contrast is inconclusive (+1.90 pp [-1.26, +5.07], Holm p = 0.76), with a large seed-to-seed
+        spread of forgetting, one small CNN, one task order and one benchmark, so 2.0.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 7e590ebe); one-command script; CIFAR-10
+        downloads from the standard source and the tasks are built deterministically in the code; 00:41:03 of summed run time;
+        no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'No practical gain: the ternary CNN does not forget reliably less than the dense CNN under plain fine-tuning (+1.9
+        pp, interval -1.3 to +5.1) and learns each task 1.1 pp worse, so a continual-learning setting gains nothing from ternary
+        weights alone; one small CNN, one task order, task-incremental, so a narrow negative-leaning hint: 1.0.'
+      C: 'Continual learning and its interaction with low-bit networks are active topics (the searches returned 2025 and 2026
+        papers on binary networks with replay, quantized training and forgetting, and Split CIFAR-10 methods): 3.0.'
+    search_queries:
+    - catastrophic forgetting in binary or ternary quantized neural networks continual learning latent weights forgetting
+      compared to full precision
+    - Split CIFAR-10 task-incremental fine-tuning baseline forgetting backward transfer weight decay low precision weights
+      stability plasticity
+  last_commit:
+    date: '2026-12-27'
+    N: 2.0
+    E: 2.0
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 3.0
+    justification:
+      N: 'The two 2026-12-27 searches (snippet-level) found continual-learning work on binarized networks with metaplasticity
+        or replay (arXiv:2003.03533, 2101.07592, 2503.07107) and Split CIFAR-10 fine-tuning baselines, but no matched plain
+        fine-tuning comparison of a ternary network against a dense one of the same architecture: a known question for binary
+        networks on a combination the searches did not find for ternary weights, with the known question about binary networks limiting the novelty: 2.0.'
+      E: Full protocol (20 seeds, 12 trials x 3 tuning seeds per arm); the non-inferiority of learning is shown (Holm p <
+        1e-14) but the forgetting contrast is inconclusive (+1.90 pp [-1.26, +5.07], Holm p = 0.76), with a large seed-to-seed
+        spread of forgetting, one small CNN, one task order and one benchmark, so 2.0.
+      R: Pinned uv.lock, committed code, plan pushed before the first run (commit 7e590ebe); one-command script; CIFAR-10
+        downloads from the standard source and the tasks are built deterministically in the code; 00:41:03 of summed run time;
+        no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory experiment on a small CNN; no application.'
+      A: 'No practical gain: the ternary CNN does not forget reliably less than the dense CNN under plain fine-tuning (+1.9
+        pp, interval -1.3 to +5.1) and learns each task 1.1 pp worse, so a continual-learning setting gains nothing from ternary
+        weights alone; one small CNN, one task order, task-incremental, so a narrow negative-leaning hint: 1.0.'
+      C: 'Continual learning and its interaction with low-bit networks are active topics (the searches returned 2025 and 2026
+        papers on binary networks with replay, quantized training and forgetting, and Split CIFAR-10 methods): 3.0.'
+    search_queries:
+    - catastrophic forgetting in binary or ternary quantized neural networks continual learning latent weights forgetting
+      compared to full precision
+    - Split CIFAR-10 task-incremental fine-tuning baseline forgetting backward transfer weight decay low precision weights
+      stability plasticity
