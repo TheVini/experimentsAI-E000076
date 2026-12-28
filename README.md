@@ -16,7 +16,8 @@ This repository is one experiment of the [experimentsAI](https://github.com/TheV
 | Fields that may benefit | continual learning, low-bit neural networks, image classification |
 | Relevance at conclusion | 2.03N 2 · E 2 · R 3 · T 1.25 · A 1 · C 3 |
 | Relevance at last commit | 2.03N 2 · E 2 · R 3 · T 1.25 · A 1 · C 3 |
-| DOI (Zenodo) | pending |
+| DOI (Zenodo) | [10.5281/zenodo.25722109](https://doi.org/10.5281/zenodo.25722109) (all versions); v1.0.0: [10.5281/zenodo.25722110](https://doi.org/10.5281/zenodo.25722110) |
+| Hugging Face dataset | [Vigomba/experimentsAI-E000076](https://huggingface.co/datasets/Vigomba/experimentsAI-E000076) |
 <!-- END:index-row -->
 
 Author: Vinicius Gomes de Barros ([ORCID 0009-0008-5124-9603](https://orcid.org/0009-0008-5124-9603), [LinkedIn](https://www.linkedin.com/in/vinicius-g-9364885a/)).
